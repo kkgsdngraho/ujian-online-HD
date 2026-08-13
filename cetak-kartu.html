@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Kartu Login</title>
+    <style>
+        /* ===== RESET ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        /* ===== TOMBOL CETAK ===== */
+        .toolbar {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .toolbar button {
+            padding: 12px 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: 0.2s;
+        }
+        .toolbar button:hover {
+            background: #2980b9;
+            transform: scale(1.02);
+        }
+        .toolbar .btn-close {
+            background: #e74c3c;
+            margin-left: 10px;
+        }
+        .toolbar .btn-close:hover {
+            background: #c0392b;
+        }
+
+        /* ===== KARTU GRID ===== */
+        .kartu-grid {
+            display: grid;
+            gap: 15px;
+            page-break-after: always;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+        .kartu-grid.a4-potrait {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            height: 100vh;
+        }
+        .kartu-grid.a4-landscape {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            height: 100vh;
+        }
+        .kartu-grid.f4-potrait {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            height: 100vh;
+        }
+        .kartu-grid.f4-landscape {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            height: 100vh;
+        }
+
+        .kartu-item {
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            font-size: 14px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            background: white;
+        }
+        .kartu-item .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .kartu-item .header .title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .kartu-item .header .nomor {
+            font-size: 12px;
+            color: #888;
+        }
+        .kartu-item .lomba {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* ===== TABEL INFO ===== */
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 5px 0 8px 0;
+            font-size: 14px;
+        }
+        .info-table td {
+            padding: 3px 0;
+            vertical-align: top;
+        }
+        .info-table .label {
+            font-weight: 600;
+            color: #555;
+            width: 130px;
+            white-space: nowrap;
+        }
+        .info-table .value {
+            font-weight: 500;
+            color: #222;
+        }
+        .info-table .value.username,
+        .info-table .value.password {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .info-table .value.password {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+        .info-table .value.waktu-akses {
+            font-weight: 700;
+            font-size: 16px;
+            color: #d32f2f;
+        }
+        .info-table .value.jadwal {
+            font-weight: 600;
+            color: #1565c0;
+        }
+
+        /* Warna tema */
+        .kartu-item.warna-putih { background: white; }
+        .kartu-item.warna-biru { background: #e3f2fd; }
+        .kartu-item.warna-kuning { background: #fff9c4; }
+        .kartu-item.warna-hijau { background: #e8f5e9; }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            body { background: white; padding: 0; }
+            .toolbar { display: none; }
+            .kartu-grid {
+                gap: 15px;
+                page-break-after: always;
+                height: auto !important;
+            }
+            .kartu-item {
+                border: 2px solid #333;
+                border-radius: 12px;
+                padding: 15px;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+
+        /* ===== PESAN ERROR / LOADING ===== */
+        .error-msg {
+            text-align: center;
+            color: #e74c3c;
+            font-size: 1.5rem;
+            margin-top: 50px;
+        }
+        .loading {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #555;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <button id="printBtn">🖨️ Cetak / Unduh PDF</button>
+        <button class="btn-close" onclick="window.close()">✕ Tutup</button>
+    </div>
+
+    <div id="container">
+        <div class="loading">⏳ Memuat data kartu...</div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // --- Fungsi format waktu (apapun inputnya, hasilkan HH:MM) ---
+            function formatWaktuAkses(input) {
+                if (!input) return '';
+                
+                if (typeof input === 'string' && /^\d{2}:\d{2}$/.test(input)) {
+                    return input;
+                }
+                if (typeof input === 'string') {
+                    var match = input.match(/(\d{2}):(\d{2})/);
+                    if (match) {
+                        return match[1] + ':' + match[2];
+                    }
+                    var date = new Date(input);
+                    if (!isNaN(date.getTime())) {
+                        var hours = String(date.getHours()).padStart(2, '0');
+                        var minutes = String(date.getMinutes()).padStart(2, '0');
+                        return hours + ':' + minutes;
+                    }
+                    return input;
+                }
+                if (input instanceof Date && !isNaN(input.getTime())) {
+                    var hours = String(input.getHours()).padStart(2, '0');
+                    var minutes = String(input.getMinutes()).padStart(2, '0');
+                    return hours + ':' + minutes;
+                }
+                return String(input);
+            }
+
+            // --- Fungsi format jadwal ---
+            function formatJadwal(input) {
+                if (!input) return '';
+                if (typeof input === 'string' && input.includes('/')) {
+                    var parts = input.split('/');
+                    if (parts.length === 3) {
+                        var day = parseInt(parts[0]);
+                        var month = parseInt(parts[1]) - 1;
+                        var year = parseInt(parts[2]);
+                        var date = new Date(year, month, day);
+                        if (!isNaN(date.getTime())) {
+                            return date.toLocaleDateString('id-ID', {
+                                weekday: 'long',
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric'
+                            });
+                        }
+                    }
+                }
+                if (input instanceof Date && !isNaN(input.getTime())) {
+                    return input.toLocaleDateString('id-ID', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                }
+                return input;
+            }
+
+            // --- BACA DATA DARI LOCALSTORAGE ---
+            let kartuData = [];
+            let kertas = 'a4-potrait';
+            let warna = 'putih';
+
+            try {
+                const raw = localStorage.getItem('kartuPrintData');
+                console.log('📥 [cetak-kartu] Raw data dari localStorage:', raw);
+                if (!raw) {
+                    document.getElementById('container').innerHTML = '<div class="error-msg">❌ Tidak ada data kartu. Silakan buka dari halaman admin.</div>';
+                    return;
+                }
+                const data = JSON.parse(raw);
+                console.log('📦 [cetak-kartu] Data parsed:', data);
+                kartuData = data.kartuData || [];
+                kertas = data.kertas || 'a4-potrait';
+                warna = data.warna || 'putih';
+
+                if (!kartuData || kartuData.length === 0) {
+                    document.getElementById('container').innerHTML = '<div class="error-msg">❌ Data kartu kosong.</div>';
+                    return;
+                }
+                console.log('✅ [cetak-kartu] Data siap, jumlah kartu:', kartuData.length);
+                console.log('🔍 [cetak-kartu] Contoh data pertama:', kartuData[0]);
+            } catch (e) {
+                document.getElementById('container').innerHTML = '<div class="error-msg">❌ Error membaca data: ' + e.message + '</div>';
+                console.error('❌ [cetak-kartu] Error:', e);
+                return;
+            }
+
+            // ============================================================
+            // RENDER KARTU (menggunakan tabel untuk kerapihan)
+            // ============================================================
+            function renderKartu() {
+                const container = document.getElementById('container');
+                container.innerHTML = '';
+
+                const grid = document.createElement('div');
+                grid.className = 'kartu-grid ' + kertas;
+                container.appendChild(grid);
+
+                const total = kartuData.length;
+
+                kartuData.forEach(function(item, index) {
+                    console.log(`🃏 [cetak-kartu] Render kartu #${index+1}:`, item);
+
+                    const card = document.createElement('div');
+                    card.className = 'kartu-item warna-' + warna;
+
+                    // --- HEADER ---
+                    const header = document.createElement('div');
+                    header.className = 'header';
+                    const title = document.createElement('span');
+                    title.className = 'title';
+                    title.textContent = '🖥️ LOMBA ONLINE KOMPETENSI AKADEMIK SD';
+                    header.appendChild(title);
+                    const nomor = document.createElement('span');
+                    nomor.className = 'nomor';
+                    nomor.textContent = 'No. ' + (index + 1) + '/' + total;
+                    header.appendChild(nomor);
+                    card.appendChild(header);
+
+                    // --- LOMBA (gunakan nama_kuis dari item) ---
+                    const lomba = document.createElement('div');
+                    lomba.className = 'lomba';
+                    lomba.textContent = '📚 ' + (item.nama_kuis || 'Ujian Online SD');
+                    card.appendChild(lomba);
+
+                    // --- TABEL INFO ---
+                    const table = document.createElement('table');
+                    table.className = 'info-table';
+
+                    // Fungsi bantu tambah baris
+                    function addRow(label, value, className) {
+                        const tr = document.createElement('tr');
+                        const td1 = document.createElement('td');
+                        td1.className = 'label';
+                        td1.textContent = label;
+                        const td2 = document.createElement('td');
+                        td2.className = 'value' + (className ? ' ' + className : '');
+                        td2.textContent = value || '-';
+                        tr.appendChild(td1);
+                        tr.appendChild(td2);
+                        table.appendChild(tr);
+                    }
+
+                    // Nama
+                    addRow('Nama', item.nama);
+
+                    // Sekolah
+                    addRow('Sekolah', item.sekolah);
+
+                    // --- JADWAL ---
+                    var jadwal = item.tanggal_pelaksanaan || '';
+                    var jadwalFormatted = formatJadwal(jadwal);
+                    addRow('📅 Jadwal', jadwalFormatted, 'jadwal');
+
+                    // --- WAKTU AKSES ---
+                    var waktuAkses = item.waktu_akses || '';
+                    var aksesFormatted = formatWaktuAkses(waktuAkses);
+                    var aksesTampilan = aksesFormatted ? aksesFormatted + ' WIB' : '-';
+                    addRow('⏰ Akses', aksesTampilan, 'waktu-akses');
+
+                    // Spacer (kosong)
+                    const spacerTr = document.createElement('tr');
+                    const spacerTd = document.createElement('td');
+                    spacerTd.colSpan = 2;
+                    spacerTd.style.height = '6px';
+                    spacerTr.appendChild(spacerTd);
+                    table.appendChild(spacerTr);
+
+                    // Username
+                    addRow('👤 Username', item.username, 'username');
+
+                    // Password
+                    addRow('🔑 Password', item.password, 'password');
+
+                    card.appendChild(table);
+                    grid.appendChild(card);
+                });
+            }
+
+            renderKartu();
+
+            // --- TOMBOL CETAK ---
+            document.getElementById('printBtn').addEventListener('click', function() {
+                window.print();
+            });
+
+            console.log('✅ [cetak-kartu] Halaman cetak kartu siap. Jumlah kartu: ' + kartuData.length);
+        })();
+    </script>
+
+</body>
+</html>

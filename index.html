@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ujian Online SD</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- MathJax v4 -->
+    <script>
+        MathJax = {
+            loader: { load: ['input/asciimath', 'output/chtml', 'ui/menu'] },
+            asciimath: { delimiters: [['<<', '>>']] }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@4/startup.js" defer></script>
+
+    <noscript>
+        <div style="background:#f44336; color:#fff; padding:20px; text-align:center; font-family:sans-serif;">
+            ⚠️ JavaScript dinonaktifkan. Harap aktifkan JavaScript.
+        </div>
+    </noscript>
+</head>
+<body>
+
+<div class="container" id="app">
+
+    <!-- ===== LIGHTBOX ===== -->
+    <div id="imageLightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau Gambar" onclick="closeLightbox()">
+        <button class="close-btn" onclick="event.stopPropagation(); closeLightbox();" aria-label="Tutup">✕</button>
+        <img id="lightboxImage" src="" alt="Gambar fullscreen" onclick="event.stopPropagation();" />
+        <div class="hint">🖱️ Scroll zoom • Double‑klik reset</div>
+    </div>
+
+    <!-- ===== LOADING OVERLAY ===== -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-box">
+            <div class="loading-bar-container"><div class="loading-bar"></div></div>
+            <p id="loadingMessage" class="loading-message">Memproses...</p>
+        </div>
+    </div>
+
+    <!-- ===== LOGIN ===== -->
+    <div id="loginPage">
+        <h1 class="title">🖥️ Lomba Kompetensi Akademik SD</h1>
+        <div class="login-card">
+            <div class="card">
+                <div class="form-group">
+                    <label for="roleSelect">Pilih Peran</label>
+                    <select id="roleSelect">
+                        <option value="peserta">Peserta</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username" />
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Masukkan password" />
+                        <button type="button" class="password-toggle" id="togglePassword" aria-label="Tampilkan password">👁️</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="loginBtn">🚪 Login</button>
+                <div id="loginError" class="error-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL PILIHAN KUIS ===== -->
+    <div id="kuisSelectionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="kuisSelectionMessage">
+        <div class="modal-content">
+            <h2>📚 Pilih Ujian</h2>
+            <p id="kuisSelectionMessage">Halo! Pilih ujian yang akan kamu kerjakan:</p>
+            <div id="kuisButtonContainer" style="display:flex; flex-direction:column; gap:12px; margin-top:20px;"></div>
+        </div>
+    </div>
+
+    <!-- ===== UJIAN ===== -->
+    <div id="examPage" class="hidden">
+        <div class="header">
+            <div class="header-timer" id="timerDisplay">⏰ 00:00</div>
+            <div class="header-title" id="examTitle">📝 Ujian</div>
+            <div class="header-user" id="userDisplay">👤 Siswa</div>
+        </div>
+        <div class="main-content">
+            <div class="left-panel">
+                <h3>📋 Daftar Soal</h3>
+                <div class="grid-soal" id="gridSoal"></div>
+                <div class="legend">
+                    <span class="legend-item"><span class="dot hijau"></span> Sudah</span>
+                    <span class="legend-item"><span class="dot kuning"></span> Aktif</span>
+                    <span class="legend-item"><span class="dot merah"></span> Belum</span>
+                </div>
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+                    <div class="progress-text" id="progressText">0 dari 0 selesai</div>
+                </div>
+                <button class="btn btn-danger btn-submit-left" id="submitBtnLeft">✅ Selesai &amp; Kirim</button>
+            </div>
+            <div class="right-panel">
+                <div class="soal-indicator" id="soalIndicator">Soal 1 dari 0</div>
+				<div class="nav-buttons-top">
+                    <button class="btn btn-warning" id="prevBtn">◀ Sebelumnya</button>
+                    <button class="btn btn-success" id="nextBtn">Berikutnya ▶</button>
+                    <button class="btn btn-danger" id="submitBtnRight">✅ Selesai &amp; Kirim</button>
+                </div>
+                <div class="controls">
+                    <span style="font-weight:600; font-size:0.9rem; color:#555;">🔤 Teks:</span>
+                    <div class="btn-group">
+                        <button class="btn-icon" id="textSmaller" aria-label="Perkecil teks">A-</button>
+                        <button class="btn-icon" id="textBigger" aria-label="Perbesar teks">A+</button>
+                        <button class="btn-icon" id="resetText" aria-label="Reset ukuran teks">A</button>
+                    </div>
+                </div>
+                <div id="questionContainer">
+                    <div class="loading-spinner"><div class="spinner"></div><p>Memuat soal...</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN ===== -->
+    <div id="adminPage" class="hidden">
+        <h2 style="text-align:center;">📊 Dashboard Admin</h2>
+        <div class="admin-dashboard" id="adminContent"><p>Memuat data...</p></div>
+
+        <div style="margin-top:20px; padding:15px; background:#f0f0f0; border-radius:15px;">
+            <h4>🔧 Generate Data Peserta</h4>
+            <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin:10px 0;">
+                <label><input type="radio" name="generateMode" value="all" checked /> Semua</label>
+                <label><input type="radio" name="generateMode" value="empty" /> Kosong saja</label>
+                <button class="btn btn-success" id="generateBtn">🚀 Generate</button>
+            </div>
+            <div id="generateResult" style="color:green; font-weight:600; margin-top:5px;"></div>
+        </div>
+
+        <div style="margin-top:15px; padding:15px; background:#e3f2fd; border-radius:15px;">
+            <h4>📄 Unduh Kartu Login</h4>
+            <button class="btn btn-primary" id="kartuBtn">📄 Buat Kartu Login</button>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="refreshAdminBtn">🔄 Refresh</button>
+            <button class="btn btn-danger" id="logoutAdminBtn">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- ===== HASIL ===== -->
+    <div id="resultPage" class="hidden">
+        <div class="result-box">
+            <div class="medali" id="medali">🏆</div>
+            <h2>🎉 Selamat, ujian selesai!</h2>
+            <div id="resultContent">
+                <p style="font-size:1.2rem;">Skor Anda:</p>
+                <div class="skor-besar" id="skorBesar">0</div>
+                <p style="font-size:1.1rem; color:#555;" id="nilaiText">0 dari 0</p>
+            </div>
+            <button class="btn btn-danger" id="logoutResultBtn" style="margin-top:20px;">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- ===== MODAL AUTOSUBMIT ===== -->
+    <div id="autosubmitModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="autosubmitTitle">
+        <div class="modal-content">
+            <div class="modal-icon" id="autosubmitIcon">⏰</div>
+            <h3 id="autosubmitTitle">Waktu Tersisa 10 Menit!</h3>
+            <p id="autosubmitMessage">Apakah kamu sudah selesai mengerjakan semua soal?</p>
+            <div class="modal-buttons" style="display:flex; gap:15px; justify-content:center; margin-top:20px;">
+                <button class="btn btn-success" id="autosubmitYes" style="font-size:1.2rem;">✅ Kirim Sekarang</button>
+                <button class="btn btn-warning" id="autosubmitNo" style="font-size:1.2rem;">⏳ Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== POPUP KARTU ===== -->
+    <div id="kartuPopup" class="popup-overlay" role="dialog" aria-modal="true" aria-labelledby="kartuTotal">
+        <div class="popup-content">
+            <h3>📄 Pengaturan Kartu Login</h3>
+            <div style="margin:15px 0;">
+                <p><strong>Jumlah Peserta:</strong> <span id="kartuTotal">0</span> orang</p>
+                <p style="color:#888; font-size:0.9rem;" id="kartuSkipped"></p>
+            </div>
+            <div style="margin:15px 0;">
+                <label><strong>Ukuran Kertas:</strong></label>
+                <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:5px;">
+                    <label><input type="radio" name="kertas" value="a4-portrait" checked /> A4 Portrait</label>
+                    <label><input type="radio" name="kertas" value="a4-landscape" /> A4 Landscape</label>
+                    <label><input type="radio" name="kertas" value="f4-portrait" /> F4 Portrait</label>
+                    <label><input type="radio" name="kertas" value="f4-landscape" /> F4 Landscape</label>
+                </div>
+            </div>
+            <div style="margin:15px 0;">
+                <label><strong>Warna Kartu:</strong></label>
+                <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:5px;">
+                    <label><input type="radio" name="warna" value="putih" checked /> ⬜ Putih</label>
+                    <label><input type="radio" name="warna" value="biru" /> 🔵 Biru Muda</label>
+                    <label><input type="radio" name="warna" value="kuning" /> 🟡 Kuning</label>
+                    <label><input type="radio" name="warna" value="hijau" /> 🟢 Hijau Muda</label>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn btn-success" id="cetakKartuBtn">🖨️ Cetak / Unduh PDF</button>
+                <button class="btn btn-danger" id="tutupKartuBtn">✕ Tutup</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== JAVASCRIPT EKSTERNAL ===== -->
+<script src="js/script.js"></script>
+<script src="js/admin.js"></script>
+
+<!-- ============================================================
+     PATCH PERINGATAN 10 MENIT TELAH DIPERBAIKI DI script.js
+     Maka patch di sini tidak diperlukan lagi.
+     ============================================================ -->
+
+</body>
+</html>
