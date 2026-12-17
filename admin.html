@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Admin — Ujian Online SD</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/dashboard.css" />
+
+    <style>
+        /* Override dasar — admin.html full-page tanpa container */
+        body {
+            padding: 0 !important;
+            margin: 0;
+            background: #f0f2f5;
+        }
+
+        
+    </style>
+
+    <noscript>
+        <div style="background:#f44336; color:#fff; padding:20px; text-align:center; font-family:sans-serif;">
+            ⚠️ JavaScript dinonaktifkan. Harap aktifkan JavaScript.
+        </div>
+    </noscript>
+</head>
+<body>
+
+<div class="dash-layout" id="dashLayout">
+
+    <!-- Overlay untuk mobile -->
+    <div class="dash-sidebar-overlay" id="dashOverlay"></div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="dash-sidebar">
+        <div class="dash-sidebar-brand">
+            <i class="fas fa-graduation-cap dash-logo-icon"></i>
+            <div>
+                <h2>UJIAN<span>.</span></h2>
+                <div class="dash-sub">Admin Panel</div>
+            </div>
+        </div>
+
+        <nav class="dash-sidebar-menu">
+            <div class="dash-menu-label">Menu Utama</div>
+            <a href="#section-dashboard" class="active"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="#section-peserta"><i class="fas fa-users"></i> Data Peserta</a>
+            <a href="#section-pending">
+                <i class="fas fa-user-clock"></i> Pending Proktor
+                <span class="dash-badge" id="pendingBadge" style="display:none;">0</span>
+            </a>
+            <a href="#section-generate"><i class="fas fa-cogs"></i> Generate Peserta</a>
+            <a href="#section-kartu"><i class="fas fa-credit-card"></i> Kartu Login</a>
+
+            <div class="dash-menu-label" style="margin-top:20px;">Akun</div>
+            <a href="#" id="logoutAdminBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+
+        <div class="dash-sidebar-footer">
+            &copy; 2026 Ujian Online SD
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="dash-main">
+
+        <!-- TOPBAR -->
+        <header class="dash-topbar">
+            <div class="dash-topbar-left">
+                <button class="dash-hamburger" id="dashHamburger" aria-label="Toggle sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="dash-page-title">
+                    <h1>Dashboard Admin</h1>
+                    <p>Selamat datang! <span style="color:#4fc3f7;">●</span> Sistem Ujian Online</p>
+                </div>
+            </div>
+            <div class="dash-topbar-right">
+                <div class="dash-user-profile">
+                    <div class="dash-avatar" id="adminAvatar">AD</div>
+                    <div class="dash-info">
+                        <div class="dash-name" id="adminName">Admin</div>
+                        <div class="dash-role">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <section class="dash-content">
+
+            <!-- SECTION: DASHBOARD (stats) -->
+            <div class="dash-section" id="section-dashboard">
+                <div class="dash-stats-grid">
+                    <div class="dash-stat-card">
+                        <div class="dash-icon blue"><i class="fas fa-user-graduate"></i></div>
+                        <div class="dash-info">
+                            <h3 id="statTotalSiswa">0</h3>
+                            <p>Total Peserta</p>
+                        </div>
+                    </div>
+                    <div class="dash-stat-card">
+                        <div class="dash-icon green"><i class="fas fa-check-circle"></i></div>
+                        <div class="dash-info">
+                            <h3 id="statSubmit">0</h3>
+                            <p>Sudah Submit</p>
+                        </div>
+                    </div>
+                    <div class="dash-stat-card">
+                        <div class="dash-icon orange"><i class="fas fa-book"></i></div>
+                        <div class="dash-info">
+                            <h3 id="statKuis">0</h3>
+                            <p>Total Ujian</p>
+                        </div>
+                    </div>
+                    <div class="dash-stat-card">
+                        <div class="dash-icon purple"><i class="fas fa-user-clock"></i></div>
+                        <div class="dash-info">
+                            <h3 id="statPending">0</h3>
+                            <p>Pending Proktor</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                        <!-- SECTION: DATA PESERTA -->
+            <div class="dash-section" id="section-peserta">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3><i class="fas fa-users"></i> Data Peserta</h3>
+                        <button class="dash-btn primary" id="refreshAdminBtn">
+                            <i class="fas fa-sync-alt"></i> Sinkronisasi Data
+                        </button>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+                            <span id="lastSyncText" style="font-size:12px; color:#7a8a9e;">
+                                ⏱️ Belum pernah disinkronkan pada sesi ini
+                            </span>
+                            <span style="font-size:11px; color:#e65100; background:#fff3e0; padding:4px 12px; border-radius:12px; font-weight:600;">
+                                ⚠️ Hindari klik berulang — kuota harian GAS terbatas
+                            </span>
+                        </div>
+
+                        <!-- TAB PILIH KUIS -->
+                        <div id="adminTabKuisContainer" style="display:flex; gap:8px; margin-bottom:15px; flex-wrap:wrap; padding-bottom:10px; border-bottom:2px solid #e2e8f0;">
+                            <span style="font-size:13px; color:#7a8a9e;">Belum ada kuis.</span>
+                        </div>
+
+                        <!-- FILTER -->
+                        <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; align-items:flex-end;">
+                            <div>
+                                <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Sekolah:</label>
+                                <select id="filterSekolahAdmin" class="dash-form-group" style="padding:8px; border-radius:6px; border:1px solid #cbd5e1; outline:none; min-width:200px;">
+                                    <option value="">-- Semua Sekolah --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Status Ujian:</label>
+                                <select id="filterStatusAdmin" class="dash-form-group" style="padding:8px; border-radius:6px; border:1px solid #cbd5e1; outline:none;">
+                                    <option value="">-- Semua Status --</option>
+                                    <option value="selesai">✅ Selesai</option>
+                                    <option value="belum">⏳ Mengerjakan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Cari:</label>
+                                <input type="text" id="filterPesertaInput" placeholder="Nama, sekolah, atau no. ID..." class="dash-form-group" style="padding:8px; border-radius:6px; border:1px solid #cbd5e1; outline:none; width:220px;">
+                            </div>
+                            <div>
+                                <button class="dash-btn outline" id="btnResetFilterAdmin" style="padding:8px 12px; font-size:12px;">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ROWS PER PAGE -->
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom: 12px;">
+                            <span style="font-size:13px; color:#4a5a6e; font-weight:600;">Tampilkan:</span>
+                            <select id="rowsPerPageSelect" style="padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; outline:none; background:#fff;">
+                                <option value="10">10</option>
+                                <option value="20" selected>20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                            </select>
+                            <span style="font-size:13px; color:#4a5a6e; font-weight:600;">baris</span>
+                        </div>
+
+                        <!-- KONTEN TABEL -->
+                        <div id="adminContent">
+                            <div class="dash-loading">Memuat data...</div>
+                        </div>
+                        
+                        <!-- NAVIGASI PAGINATION -->
+                        <div id="paginationControls" style="display:flex; justify-content:space-between; align-items:center; margin-top:15px; font-size:13px; color:#4a5a6e; flex-wrap:wrap; gap:10px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: PENDING PROKTOR -->
+            <div class="dash-section" id="section-pending">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3><i class="fas fa-user-clock"></i> Pendaftaran Proktor Menunggu</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <div id="pendingProktorList">
+                            <div class="dash-loading">Memuat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: GENERATE -->
+            <div class="dash-section" id="section-generate">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3><i class="fas fa-cogs"></i> Generate Data Peserta</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <p style="color:#7a8a9e; font-size:13px; margin-bottom:16px;">
+                            Generate <code>no_id</code>, <code>username</code>, <code>password</code>,
+                            <code>nilai_acak</code>, dan <code>waktu_akses</code> untuk peserta yang belum lengkap.
+                        </p>
+                        <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="radio" name="generateMode" value="all" checked /> Semua
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="radio" name="generateMode" value="empty" /> Kosong saja
+                            </label>
+                            <button class="dash-btn success" id="generateBtn">
+                                <i class="fas fa-rocket"></i> Generate
+                            </button>
+                        </div>
+                        <div id="generateResult" style="font-weight:600; min-height:1.2em; font-size:14px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: KARTU LOGIN -->
+            <div class="dash-section" id="section-kartu">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3><i class="fas fa-credit-card"></i> Kartu Login Peserta</h3>
+                    </div>
+                    <div class="dash-panel-body">
+                        <p style="color:#7a8a9e; font-size:13px; margin-bottom:16px;">
+                            Buat dan cetak kartu login peserta. Kartu menampilkan username, password,
+                            dan jadwal akses per kuis.
+                        </p>
+                        <button class="dash-btn primary" id="kartuBtn">
+                            <i class="fas fa-print"></i> Buat Kartu Login
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+
+<!-- ===== JAVASCRIPT ===== -->
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/admin.js"></script>
+
+<script>
+    // ================================================================
+    // ADMIN.HTML — JS inline (R3 sementara)
+    // Listener tombol (generate, kartu, refresh, dsb) sudah dipasang
+    // oleh admin.js di setupAdminListeners().
+    // ================================================================
+    (function() {
+        'use strict';
+
+		// --- Proteksi Sesi ---
+        var rawSession = sessionStorage.getItem('adminSession');
+        if (!rawSession) {
+            window.location.href = 'index.html';
+            return;
+        }
+        
+        var adminSession;
+        try {
+            adminSession = JSON.parse(rawSession);
+        } catch (e) {
+            sessionStorage.removeItem('adminSession');
+            window.location.href = 'index.html';
+            return;
+        }
+
+        // --- Update Profil di Topbar ---
+        var adminNameEl = document.getElementById('adminName');
+        if (adminNameEl && adminSession.nama) {
+            adminNameEl.textContent = adminSession.nama;
+        }
+        var adminAvatarEl = document.getElementById('adminAvatar');
+        if (adminAvatarEl && adminSession.nama) {
+            var initials = adminSession.nama.split(' ')
+                .map(function(n) { return n[0]; })
+                .join('')
+                .substring(0, 2)
+                .toUpperCase();
+            adminAvatarEl.textContent = initials || 'AD';
+        }
+
+        // --- Toggle sidebar ---
+        var dashLayout = document.getElementById('dashLayout');
+        var dashHamburger = document.getElementById('dashHamburger');
+        var dashOverlay = document.getElementById('dashOverlay');
+
+        if (dashHamburger) {
+            dashHamburger.addEventListener('click', function() {
+                dashLayout.classList.toggle('sidebar-hidden');
+            });
+        }
+        if (dashOverlay) {
+            dashOverlay.addEventListener('click', function() {
+                dashLayout.classList.add('sidebar-hidden');
+            });
+        }
+
+        // --- Sidebar menu: active state + smooth scroll ---
+        document.querySelectorAll('.dash-sidebar-menu a[href^="#"]').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                var href = this.getAttribute('href');
+                if (!href || href.length <= 1) return;
+                e.preventDefault();
+
+                var target = document.querySelector(href);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                document.querySelectorAll('.dash-sidebar-menu a[href^="#"]').forEach(function(l) {
+                    l.classList.remove('active');
+                });
+                this.classList.add('active');
+
+                // Tutup sidebar di mobile
+                if (window.innerWidth <= 768) {
+                    dashLayout.classList.add('sidebar-hidden');
+                }
+            });
+        });
+
+        // --- Logout (sementara, akan disempurnakan di R5) ---
+        var logoutBtn = document.getElementById('logoutAdminBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (confirm('Logout dari dashboard admin?')) {
+                    sessionStorage.removeItem('adminSession');
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        // --- Load data awal saat halaman dibuka ---
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof loadAdminData === 'function') {
+                loadAdminData();
+            } else {
+                console.warn('⚠️ [admin.html] loadAdminData tidak ditemukan — admin.js belum ter-load?');
+            }
+        });
+
+        // --- Mobile default: sidebar hidden kalau layar kecil ---
+        if (window.innerWidth <= 768) {
+            dashLayout.classList.add('sidebar-hidden');
+        }
+
+        console.log('✅ [admin.html] Dashboard admin siap (R3 preview mode)');
+    })();
+</script>
+
+</body>
+</html>

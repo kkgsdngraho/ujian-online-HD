@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naskah Soal Ujian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax v4 -->
+    <script>
+    MathJax = {
+        loader: { load: ['input/asciimath', 'output/svg', 'ui/menu'] },
+        asciimath: { delimiters: [['<<', '>>']] },
+        svg: { fontCache: 'local' }
+    };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@4/startup.js" defer></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #e2e8f0; line-height: 1.6; }
+        
+        /* Desain Kertas (Tampilan Layar) */
+        .page-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 210mm; /* Ukuran A4 */
+            min-height: 297mm;
+            padding: 15mm 20mm;
+            margin: 0 auto 30px auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border: 1px solid #cbd5e1;
+            box-sizing: border-box;
+        }
+
+        /* Pengaturan Print */
+        @media print {
+            @page { size: A4 portrait; margin: 15mm; }
+            body { background-color: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+            
+            .page-container { 
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                margin: 0 !important; 
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .page-container:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            /* Kunci Jawaban Selalu di Halaman Baru */
+            .answer-key-page {
+                page-break-before: always;
+                break-before: page;
+            }
+
+            /* Cegah soal terpotong */
+            .soal-item { 
+                break-inside: avoid; 
+                page-break-inside: avoid; 
+            }
+        }
+
+        /* Fix MathJax */
+        .soal-text, .option-text, .kategori-table td { overflow: visible !important; }
+        mjx-container { overflow: visible !important; max-width: none !important; display: inline-block; white-space: nowrap; line-height: normal; }
+        mjx-container > svg { display: inline-block !important; max-width: none !important; height: auto; vertical-align: -0.2ex; overflow: visible !important; }
+        .option-card > span { min-width: 0; flex: 1 1 auto; }
+        .kategori-table td { white-space: normal; }
+		
+		        /* Styling untuk gambar di dalam opsi jawaban */
+        .option-card img.img-opsi {
+            max-height: 100px;
+            max-width: 100%;
+            object-fit: contain;
+            cursor: zoom-in;
+            margin-top: 5px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            background: #fff;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900">
+
+    <!-- Toolbar (Hanya tampil di layar) -->
+    <header class="no-print bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-extrabold text-sm tracking-wider">NASKAH</div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight">CETAK NASKAH SOAL</h1>
+                    <p class="text-xs text-slate-400">Gunakan fitur Print browser untuk menyimpan PDF</p>
+                </div>
+            </div>
+            <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Cetak PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Area Naskah (Kosongkan kelas page-container di sini, biarkan JS yang membuatnya) -->
+    <main id="naskah-container" class="flex-grow py-8 px-4 w-full flex flex-col items-center">
+        <!-- Konten akan di-render JS -->
+    </main>
+
+    <script>
+        var raw = localStorage.getItem('cetakSoalData');
+        if (!raw) {
+            document.getElementById('naskah-container').innerHTML = '<h2 class="text-center text-rose-600 font-bold text-xl mt-10">Data tidak ditemukan. Silakan kembali ke dashboard.</h2>';
+        } else {
+            var data = JSON.parse(raw);
+            
+            // Fungsi Konversi Link Drive ke Gambar
+            function convertToDirectLink(url) {
+                if (!url) return null;
+                url = url.trim();
+                if (url === '' || url === '-' || !url.startsWith('http')) return null;
+                if (!url.includes('drive.google.com')) return url;
+                if (url.includes('thumbnail?id=')) return url;
+                var match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    return 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w1000';
+                }
+                return null;
+            }
+
+            // ==========================================
+            // RENDER HALAMAN 1: SOAL
+            // ==========================================
+            var html = `<div class="page-container">`;
+            
+            // Kop Surat
+            html += `
+                <div class="border-b-4 border-double border-slate-800 pb-4 mb-6 text-center">
+                    <h2 class="text-xl font-bold uppercase tracking-wide">${data.sekolah}</h2>
+                    <p class="text-sm font-semibold mb-2">NPSN: ${data.npsn}</p>
+                    <h3 class="text-lg font-bold">NASKAH SOAL UJIAN</h3>
+                    <p class="text-sm font-medium">Mata Uji: ${data.kuis}</p>
+                </div>
+                <div class="flex justify-between text-sm mb-6 border-b pb-2">
+                    <div>Nama: ......................................................</div>
+                    <div>No. Peserta: ................................</div>
+                </div>
+            `;
+
+            // Render Soal
+            data.soal.forEach(function(s, idx) {
+                var no = idx + 1;
+                var soalText = s.soal || '';
+                var directUrl = s.link_gambar ? convertToDirectLink(s.link_gambar) : null;
+                var hasPlaceholder = soalText.includes('<<gambar>>');
+
+                if (directUrl && hasPlaceholder) {
+                    var imgTag = `<div class="my-3"><img src="${directUrl}" class="max-w-full h-auto max-h-64 object-contain border border-slate-200" referrerpolicy="no-referrer"></div>`;
+                    soalText = soalText.replace(/<<gambar>>/g, imgTag);
+                }
+
+                html += `<div class="soal-item mb-6">`;
+                html += `<div class="flex gap-3"><span class="font-bold shrink-0">${no}.</span><div class="soal-text flex-grow">${soalText}</div></div>`;
+                
+                if (directUrl && !hasPlaceholder) {
+                    html += `<div class="my-2 ml-6"><img src="${directUrl}" class="max-w-full h-auto max-h-64 object-contain border border-slate-200" referrerpolicy="no-referrer"></div>`;
+                }
+
+                // Render Opsi
+                if (s.jenis_soal === 'PG' || s.jenis_soal === 'PGK-MCMA') {
+                    var isMcma = s.jenis_soal === 'PGK-MCMA';
+                    html += `<div class="ml-6 mt-2 space-y-2 text-sm">`;
+                    (s.opsi || []).forEach(function(opsi, i) {
+                        var label = String.fromCharCode(65 + i);
+                        var prefix = isMcma ? `[  ]` : `${label}.`;
+                        
+                        var isImg = /^https?:\/\/.+\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(opsi.trim()) || opsi.includes('drive.google.com');
+                        var directUrl = isImg ? convertToDirectLink(opsi.trim()) : null;
+                        
+                        var isiHtml = directUrl 
+                            ? `<img src="${directUrl}" class="max-h-24 object-contain my-1" referrerpolicy="no-referrer">` 
+                            : `<span class="option-text flex-grow">${opsi}</span>`;
+
+                        html += `<div class="flex gap-2 items-start"><span class="font-bold w-6 shrink-0">${prefix}</span>${isiHtml}</div>`;
+                    });
+                    html += `</div>`;
+                } else if (s.jenis_soal === 'PGK-KATEGORI') {
+                    html += `<div class="ml-6 mt-2">
+                        <table class="w-full text-sm border-collapse border border-slate-300">
+                            <thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 text-left">Pernyataan</th><th class="border border-slate-300 p-2 w-20 text-center">Benar</th><th class="border border-slate-300 p-2 w-20 text-center">Salah</th></tr></thead>
+                            <tbody>`;
+                    (s.opsi || []).forEach(function(pernyataan) {
+                        html += `<tr>
+                            <td class="border border-slate-300 p-2">${pernyataan}</td>
+                            <td class="border border-slate-300 p-2 text-center">[   ]</td>
+                            <td class="border border-slate-300 p-2 text-center">[   ]</td>
+                        </tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                }
+                html += `</div>`;
+            });
+
+            html += `</div>`; // Tutup Halaman 1
+
+            // ==========================================
+            // RENDER HALAMAN 2: KUNCI JAWABAN (Ditambahkan class 'answer-key-page')
+            // ==========================================
+            if (data.includeKey) {
+                html += `<div class="page-container answer-key-page">`;
+                
+                html += `
+                    <div class="border-b-4 border-double border-slate-800 pb-4 mb-6 text-center">
+                        <h2 class="text-xl font-bold uppercase tracking-wide">${data.sekolah}</h2>
+                        <h3 class="text-lg font-bold mt-2">KUNCI JAWABAN NASKAH SOAL</h3>
+                        <p class="text-sm font-medium">Mata Uji: ${data.kuis}</p>
+                        <p class="text-xs text-rose-600 font-bold mt-1">(HALAMAN INI UNTUK GURU / PANITIA)</p>
+                    </div>
+                    <div class="grid grid-cols-4 gap-4 text-sm mt-8">
+                `;
+                
+                data.soal.forEach(function(s, idx) {
+                    var no = idx + 1;
+                    var kunci = s.jawaban || '-';
+                    html += `<div class="border border-slate-200 p-2 rounded flex justify-between items-center bg-slate-50">
+                        <strong class="text-slate-500">${no}.</strong> 
+                        <span class="font-bold text-blue-900">${kunci}</span>
+                    </div>`;
+                });
+
+                html += `</div></div>`; // Tutup Halaman 2
+            }
+
+            document.getElementById('naskah-container').innerHTML = html;
+
+            // Render MathJax setelah HTML dimasukkan
+            setTimeout(function() {
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise();
+                }
+            }, 500);
+        }
+    </script>
+</body>
+</html>

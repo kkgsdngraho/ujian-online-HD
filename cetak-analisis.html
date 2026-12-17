@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Analisis Hasil Ujian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #e2e8f0; }
+        
+        /* Pengaturan Kertas Print */
+        @media print {
+            @page { size: A4 portrait; margin: 15mm; }
+            body { background-color: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+            .page-container { 
+                box-shadow: none !important; 
+                margin: 0 !important; 
+                padding: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .page-container:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Toolbar (Hanya tampil di layar) -->
+    <header class="no-print bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-extrabold text-sm tracking-wider">LAPORAN</div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight">CETAK ANALISIS HASIL</h1>
+                    <p class="text-xs text-slate-400">Gunakan fitur Print browser untuk menyimpan PDF</p>
+                </div>
+            </div>
+            <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Cetak PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Area Laporan -->
+    <main id="laporan-container" class="flex-grow py-8 px-4 max-w-5xl mx-auto w-full">
+        <!-- Konten akan di-render JS -->
+    </main>
+
+    <script>
+        var raw = localStorage.getItem('cetakAnalisisData');
+        if (!raw) {
+            document.getElementById('laporan-container').innerHTML = '<h2 class="text-center text-rose-600 font-bold text-xl">Data tidak ditemukan. Silakan kembali ke dashboard.</h2>';
+        } else {
+            var data = JSON.parse(raw);
+            
+            // --- FUNGSI SKORING (Sama dengan di Proktor) ---
+            function hitungSkor(jawabanSiswa, kunci, jenis) {
+                if (!jawabanSiswa) return false;
+                if (jenis === 'PG') return jawabanSiswa === kunci;
+                if (jenis === 'PGK-MCMA' || jenis === 'PGK-KATEGORI') {
+                    var arrKunci = kunci.split(';').map(s => s.trim()).sort();
+                    var arrJwb = jawabanSiswa.split(';').map(s => s.trim()).sort();
+                    if (arrKunci.length !== arrJwb.length) return false;
+                    for (var i = 0; i < arrKunci.length; i++) {
+                        if (arrKunci[i] !== arrJwb[i]) return false;
+                    }
+                    return true;
+                }
+                return false;
+            }
+
+            // --- TEMPLATE KOP SURAT ---
+            function getKopHtml(judul) {
+                return `
+                <div class="border-b-4 border-double border-slate-800 pb-4 mb-6 flex items-center gap-4">
+                    <div class="w-16 h-16 bg-blue-900 text-white rounded-full flex items-center justify-center font-extrabold text-2xl shrink-0">CBT</div>
+                    <div class="text-center flex-grow">
+                        <h2 class="text-xl font-bold uppercase tracking-wide">${data.sekolah}</h2>
+                        <p class="text-sm font-semibold">NPSN: ${data.npsn}</p>
+                        <h3 class="text-lg font-bold mt-2 underline">${judul}</h3>
+                        <p class="text-xs text-slate-600">Kuis: ${data.kuis} | Dicetak oleh: ${data.proktor}</p>
+                    </div>
+                </div>
+                `;
+            }
+
+            // --- 1. RENDER ANALISIS PER SISWA (Cetak Semua) ---
+            function renderPerSiswa() {
+                var html = '';
+                // Urutkan siswa berdasarkan nama
+                var siswaList = [...data.peserta].sort((a, b) => a.nama.localeCompare(b.nama));
+
+                siswaList.forEach(function(siswa) {
+                    var hasilSiswa = data.hasil.find(h => h.no_id === siswa.no_id);
+                    
+                    html += `<div class="page-container bg-white p-8 mb-8 shadow-md border border-slate-200">`;
+                    html += getKopHtml(`LAPORAN HASIL UJIAN INDIVIDU`);
+                    
+                    // Biodata
+                    html += `<div class="flex justify-between mb-4 text-sm border p-3 bg-slate-50 rounded">
+                        <div><span class="text-slate-500 w-24 inline-block">Nama Siswa</span>: <strong>${siswa.nama}</strong></div>
+                        <div><span class="text-slate-500 w-24 inline-block">No. ID</span>: ${siswa.no_id}</div>
+                    </div>`;
+
+                    if (!hasilSiswa) {
+                        html += `<div class="text-center p-4 text-rose-500 font-bold border border-rose-200 bg-rose-50">Siswa belum mengerjakan atau belum submit.</div>`;
+                    } else {
+                        var materiMap = {}, levelMap = {}, totalBenar = 0, totalSoal = data.soal.length;
+
+                        data.soal.forEach(function(s, idx) {
+                            var jwb = hasilSiswa.jwb['jwb'+(idx+1)] || '';
+                            var benar = hitungSkor(jwb, s.jawaban, s.jenis_soal) ? 1 : 0;
+                            totalBenar += benar;
+
+                            if (!materiMap[s.materi]) materiMap[s.materi] = {total:0, benar:0};
+                            if (!levelMap[s.level]) levelMap[s.level] = {total:0, benar:0};
+                            materiMap[s.materi].total++; materiMap[s.materi].benar += benar;
+                            levelMap[s.level].total++; levelMap[s.level].benar += benar;
+                        });
+
+                        var nilai = totalSoal > 0 ? Math.round((totalBenar / totalSoal) * 100) : 0;
+
+                        html += `<div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-bold bg-blue-900 text-white px-3 py-1.5 text-sm mb-2">Capaian Materi</h4>
+                                <table class="w-full text-sm border-collapse">
+                                    <thead><tr class="bg-slate-100 text-left border-b"><th class="p-2">Materi</th><th class="p-2 text-center">Benar</th><th class="p-2 text-right">%</th></tr></thead>
+                                    <tbody>`;
+                        for (var mat in materiMap) {
+                            var pct = Math.round((materiMap[mat].benar / materiMap[mat].total) * 100);
+                            html += `<tr class="border-b"><td class="p-2">${mat}</td><td class="p-2 text-center">${materiMap[mat].benar}/${materiMap[mat].total}</td><td class="p-2 text-right font-bold ${pct<50?'text-rose-600':'text-emerald-600'}">${pct}%</td></tr>`;
+                        }
+                        html += `</tbody></table></div>`;
+
+                        html += `<div>
+                                <h4 class="font-bold bg-blue-900 text-white px-3 py-1.5 text-sm mb-2">Capaian Level (SOLO)</h4>
+                                <table class="w-full text-sm border-collapse">
+                                    <thead><tr class="bg-slate-100 text-left border-b"><th class="p-2">Level</th><th class="p-2 text-center">Benar</th><th class="p-2 text-right">%</th></tr></thead>
+                                    <tbody>`;
+                        for (var lv in levelMap) {
+                            var pctLv = Math.round((levelMap[lv].benar / levelMap[lv].total) * 100);
+                            html += `<tr class="border-b"><td class="p-2">Level ${lv}</td><td class="p-2 text-center">${levelMap[lv].benar}/${levelMap[lv].total}</td><td class="p-2 text-right font-bold ${pctLv<50?'text-rose-600':'text-emerald-600'}">${pctLv}%</td></tr>`;
+                        }
+                        html += `</tbody></table></div></div>`;
+
+                        // Kotak Nilai
+                        html += `<div class="mt-6 flex justify-end">
+                            <div class="border-2 border-slate-800 text-center p-4 w-48 bg-slate-50">
+                                <span class="text-xs uppercase text-slate-500 font-bold">Nilai Akhir</span>
+                                <div class="text-4xl font-extrabold text-blue-900">${nilai}</div>
+                                <span class="text-xs text-slate-500">Benar ${totalBenar} dari ${totalSoal}</span>
+                            </div>
+                        </div>`;
+                    }
+                    html += `</div>`; // Tutup page-container
+                });
+
+                document.getElementById('laporan-container').innerHTML = html;
+            }
+
+            // --- 2. RENDER ANALISIS KLASIKAL (KELAS) ---
+            function renderKelas() {
+                var html = `<div class="page-container bg-white p-8 shadow-md border border-slate-200">`;
+                html += getKopHtml(`LAPORAN ANALISIS KLASIKAL`);
+
+                var materiMap = {}, levelMap = {};
+                var studentScores = [];
+
+                data.hasil.forEach(function(h) {
+                    var benarSiswa = 0;
+                    data.soal.forEach(function(s, idx) {
+                        var jwb = h.jwb['jwb'+(idx+1)] || '';
+                        var benar = hitungSkor(jwb, s.jawaban, s.jenis_soal) ? 1 : 0;
+                        benarSiswa += benar;
+
+                        if (!materiMap[s.materi]) materiMap[s.materi] = {total:0, benar:0};
+                        if (!levelMap[s.level]) levelMap[s.level] = {total:0, benar:0};
+                        materiMap[s.materi].total++; materiMap[s.materi].benar += benar;
+                        levelMap[s.level].total++; levelMap[s.level].benar += benar;
+                    });
+
+                    var peserta = data.peserta.find(p => p.no_id === h.no_id);
+                    var nilai = data.soal.length > 0 ? Math.round((benarSiswa / data.soal.length) * 100) : 0;
+                    studentScores.push({ nama: peserta ? peserta.nama : h.no_id, no_id: h.no_id, nilai: nilai });
+                });
+
+                // Urutkan dari nilai terendah
+                studentScores.sort((a, b) => a.nilai - b.nilai);
+
+                html += `<div class="grid grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h4 class="font-bold bg-blue-900 text-white px-3 py-1.5 text-sm mb-2">Rata-rata Capaian Materi</h4>
+                        <table class="w-full text-sm border-collapse">
+                            <thead><tr class="bg-slate-100 text-left border-b"><th class="p-2">Materi</th><th class="p-2 text-center">Total Soal</th><th class="p-2 text-right">% Benar</th></tr></thead>
+                            <tbody>`;
+                for (var mat in materiMap) {
+                    var pct = Math.round((materiMap[mat].benar / materiMap[mat].total) * 100);
+                    html += `<tr class="border-b"><td class="p-2">${mat}</td><td class="p-2 text-center">${materiMap[mat].total}</td><td class="p-2 text-right font-bold ${pct<50?'text-rose-600':'text-emerald-600'}">${pct}%</td></tr>`;
+                }
+                html += `</tbody></table></div>`;
+
+                html += `<div>
+                        <h4 class="font-bold bg-blue-900 text-white px-3 py-1.5 text-sm mb-2">Rata-rata Capaian Level</h4>
+                        <table class="w-full text-sm border-collapse">
+                            <thead><tr class="bg-slate-100 text-left border-b"><th class="p-2">Level</th><th class="p-2 text-center">Total Soal</th><th class="p-2 text-right">% Benar</th></tr></thead>
+                            <tbody>`;
+                for (var lv in levelMap) {
+                    var pctLv = Math.round((levelMap[lv].benar / levelMap[lv].total) * 100);
+                    html += `<tr class="border-b"><td class="p-2">Level ${lv}</td><td class="p-2 text-center">${levelMap[lv].total}</td><td class="p-2 text-right font-bold ${pctLv<50?'text-rose-600':'text-emerald-600'}">${pctLv}%</td></tr>`;
+                }
+                html += `</tbody></table></div></div>`;
+
+                // Daftar Nilai Siswa
+                html += `<h4 class="font-bold bg-slate-800 text-white px-3 py-1.5 text-sm mb-2">Peringkat Siswa (Dari Terendah)</h4>
+                    <table class="w-full text-sm border-collapse border border-slate-300">
+                        <thead><tr class="bg-slate-100 text-left border-b"><th class="p-2 w-12 text-center">No</th><th class="p-2">Nama Siswa</th><th class="p-2 text-center w-32">Nilai</th></tr></thead>
+                        <tbody>`;
+                studentScores.forEach(function(s, idx) {
+                    html += `<tr class="border-b">
+                        <td class="p-2 text-center">${idx + 1}</td>
+                        <td class="p-2 font-semibold">${s.nama}</td>
+                        <td class="p-2 text-center font-bold ${s.nilai<50?'text-rose-600':'text-slate-800'}">${s.nilai}</td>
+                    </tr>`;
+                });
+                html += `</tbody></table>`;
+
+                html += `</div>`;
+                document.getElementById('laporan-container').innerHTML = html;
+            }
+
+            // --- 3. RENDER ANALISIS PER SOAL (JIGSAW) ---
+            function renderPerSoal() {
+                var html = `<div class="page-container bg-white p-8 shadow-md border border-slate-200">`;
+                html += getKopHtml(`LAPORAN ANALISIS BUTIR SOAL & JIGSAW`);
+
+                var soalData = [];
+
+                data.soal.forEach(function(s, idx) {
+                    var benarNames = [];
+                    var salahNames = [];
+
+                    data.hasil.forEach(function(h) {
+                        var jwb = h.jwb['jwb'+(idx+1)] || '';
+                        var peserta = data.peserta.find(p => p.no_id === h.no_id);
+                        var nama = peserta ? peserta.nama : h.no_id;
+
+                        if (hitungSkor(jwb, s.jawaban, s.jenis_soal)) {
+                            benarNames.push(nama);
+                        } else {
+                            salahNames.push(nama);
+                        }
+                    });
+
+                    var total = benarNames.length + salahNames.length;
+                    var pct = total > 0 ? Math.round((benarNames.length / total) * 100) : 0;
+                    soalData.push({ 
+                        no: idx + 1, materi: s.materi, level: s.level, 
+                        benarNames: benarNames, salahNames: salahNames, 
+                        pct: pct, total: total 
+                    });
+                });
+
+                html += `<h4 class="font-bold bg-blue-900 text-white px-3 py-1.5 text-sm mb-2">Ringkasan Butir Soal</h4>
+                    <table class="w-full text-sm border-collapse border border-slate-300 mb-8">
+                        <thead><tr class="bg-slate-100 text-left border-b"><th class="p-2 text-center w-12">No</th><th class="p-2">Materi</th><th class="p-2 text-center">Level</th><th class="p-2 text-center">Benar</th><th class="p-2 text-center">Salah</th><th class="p-2 text-center">%</th></tr></thead>
+                        <tbody>`;
+                soalData.forEach(function(s) {
+                    var warna = s.pct < 50 ? 'bg-rose-50 text-rose-700 font-bold' : '';
+                    html += `<tr class="border-b ${warna}">
+                        <td class="p-2 text-center">${s.no}</td>
+                        <td class="p-2">${s.materi}</td>
+                        <td class="p-2 text-center">${s.level}</td>
+                        <td class="p-2 text-center">${s.benarNames.length}</td>
+                        <td class="p-2 text-center">${s.salahNames.length}</td>
+                        <td class="p-2 text-center">${s.pct}%</td>
+                    </tr>`;
+                });
+                html += `</tbody></table>`;
+
+                // Detail Jigsaw (Hanya untuk soal < 50%)
+                html += `<h4 class="font-bold bg-blue-900 text-white px-3 py-1.5 text-sm mb-2">Kelompok Belajar (Jigsaw) untuk Soal Kritis (<50%)</h4>`;
+                html += `<div class="space-y-4">`;
+
+                var adaKritis = false;
+                soalData.forEach(function(s) {
+                    if (s.pct < 50) {
+                        adaKritis = true;
+                        var listSalah = s.salahNames.length > 0 ? s.salahNames.join(', ') : '-';
+                        var listBenar = s.benarNames.length > 0 ? s.benarNames.join(', ') : '-';
+
+                        html += `<div class="border border-slate-300 rounded p-3 text-sm">
+                            <div class="font-bold mb-2 text-slate-800 border-b pb-1">Soal No. ${s.no} (Materi: ${s.materi}, Level ${s.level})</div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
+                                    <span class="block text-emerald-700 font-bold text-xs mb-1">✅ Kelompok Ahli (Menjawab Benar)</span>
+                                    <span class="text-slate-700">${listBenar}</span>
+                                </div>
+                                <div class="bg-rose-50 p-2 rounded border border-rose-100">
+                                    <span class="block text-rose-700 font-bold text-xs mb-1">❌ Perlu Bimbingan (Menjawab Salah)</span>
+                                    <span class="text-slate-700">${listSalah}</span>
+                                </div>
+                            </div>
+                        </div>`;
+                    }
+                });
+
+                if (!adaKritis) {
+                    html += `<div class="text-center p-4 text-emerald-600 bg-emerald-50 font-bold border border-emerald-200">Luar biasa! Tidak ada soal kritis (semua soal dijawab benar oleh >50% siswa).</div>`;
+                }
+                html += `</div></div>`;
+
+                document.getElementById('laporan-container').innerHTML = html;
+            }
+
+            // --- JALANKAN SESUAI JENIS ---
+            if (data.jenis === 'kelas') renderKelas();
+            else if (data.jenis === 'siswa') renderPerSiswa();
+            else if (data.jenis === 'soal') renderPerSoal();
+        }
+    </script>
+</body>
+</html>

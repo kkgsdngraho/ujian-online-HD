@@ -3,398 +3,340 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cetak Kartu Login</title>
+    <title>Cetak Kartu Login Peserta Ujian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    
     <style>
-        /* ===== RESET ===== */
-        * {
+        :root {
+            --paper-width: 210mm;
+            --paper-height: 297mm;
+            --cols: 2;
+            --rows: 4;
+            --gap: 4mm;
+            --padding: 12mm;
+            --card-height: 65mm;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: #cbd5e1; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Kontainer Kertas (Tiap halaman) */
+        .page-container {
+            width: var(--paper-width);
+            height: var(--paper-height);
+            padding: var(--padding);
+            background: white;
+            margin: 0 auto 20px auto;
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-            background: #f0f0f0;
-            padding: 20px;
-        }
-        /* ===== TOMBOL CETAK ===== */
-        .toolbar {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .toolbar button {
-            padding: 12px 30px;
-            background: #3498db;
-            color: white;
-            border: none;
-            border-radius: 30px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            transition: 0.2s;
-        }
-        .toolbar button:hover {
-            background: #2980b9;
-            transform: scale(1.02);
-        }
-        .toolbar .btn-close {
-            background: #e74c3c;
-            margin-left: 10px;
-        }
-        .toolbar .btn-close:hover {
-            background: #c0392b;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* ===== KARTU GRID ===== */
-        .kartu-grid {
+        /* Grid Kartu */
+        .card-grid {
             display: grid;
-            gap: 15px;
-            page-break-after: always;
-            margin: 0 auto;
-            max-width: 1200px;
-        }
-        .kartu-grid.a4-potrait {
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            height: 100vh;
-        }
-        .kartu-grid.a4-landscape {
-            grid-template-columns: 1fr 1fr 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            height: 100vh;
-        }
-        .kartu-grid.f4-potrait {
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            height: 100vh;
-        }
-        .kartu-grid.f4-landscape {
-            grid-template-columns: 1fr 1fr 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            height: 100vh;
+            grid-template-columns: repeat(var(--cols), 1fr);
+            gap: var(--gap);
+            width: 100%;
+            height: 100%;
         }
 
-        .kartu-item {
-            border: 2px solid #333;
-            border-radius: 12px;
-            padding: 15px;
+        /* Wrapper Kartu */
+        .card-wrapper {
+            height: var(--card-height);
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            font-size: 14px;
-            page-break-inside: avoid;
-            break-inside: avoid;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            padding: 2px;
+            box-sizing: border-box;
             background: white;
         }
-        .kartu-item .header {
+
+        /* Kartu Hantu (Kosong) */
+        .card-empty {
+            visibility: hidden; /* Tetap memakan ruang grid, tapi tidak terlihat */
+            border: none !important;
+            background: transparent !important;
+        }
+
+        /* Desain Kartu Dalam */
+        .card-inner {
+            flex: 1;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-        }
-        .kartu-item .header .title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #2c3e50;
-        }
-        .kartu-item .header .nomor {
-            font-size: 12px;
-            color: #888;
-        }
-        .kartu-item .lomba {
-            font-size: 14px;
-            color: #555;
-            margin-bottom: 10px;
-            font-weight: 600;
+            flex-direction: column;
+            border: 1px solid #1e293b;
+            border-radius: 4px;
+            overflow: hidden;
         }
 
-        /* ===== TABEL INFO ===== */
-        .info-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 5px 0 8px 0;
-            font-size: 14px;
-        }
-        .info-table td {
-            padding: 3px 0;
-            vertical-align: top;
-        }
-        .info-table .label {
-            font-weight: 600;
-            color: #555;
-            width: 130px;
-            white-space: nowrap;
-        }
-        .info-table .value {
-            font-weight: 500;
-            color: #222;
-        }
-        .info-table .value.username,
-        .info-table .value.password {
-            font-weight: 700;
-            font-size: 16px;
-        }
-        .info-table .value.password {
-            font-family: 'Courier New', monospace;
-            letter-spacing: 2px;
-        }
-        .info-table .value.waktu-akses {
-            font-weight: 700;
-            font-size: 16px;
-            color: #d32f2f;
-        }
-        .info-table .value.jadwal {
-            font-weight: 600;
-            color: #1565c0;
+        .jadwal-container {
+            flex: 1;
+            overflow: hidden;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
         }
 
-        /* Warna tema */
-        .kartu-item.warna-putih { background: white; }
-        .kartu-item.warna-biru { background: #e3f2fd; }
-        .kartu-item.warna-kuning { background: #fff9c4; }
-        .kartu-item.warna-hijau { background: #e8f5e9; }
-
-        /* ===== PRINT STYLES ===== */
+        /* Pengaturan Print Ke PDF */
         @media print {
-            body { background: white; padding: 0; }
-            .toolbar { display: none; }
-            .kartu-grid {
-                gap: 15px;
+            @page { 
+                size: var(--paper-width) var(--paper-height); 
+                margin: 0 !important; 
+            }
+            body { 
+                background-color: #ffffff !important; 
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important; 
+                margin: 0; 
+                padding: 0; 
+            }
+            .no-print { display: none !important; }
+            .page-container { 
+                box-shadow: none !important; 
+                margin: 0 !important; 
                 page-break-after: always;
-                height: auto !important;
+                break-after: page;
             }
-            .kartu-item {
-                border: 2px solid #333;
-                border-radius: 12px;
-                padding: 15px;
-                page-break-inside: avoid;
-                break-inside: avoid;
+            .page-container:last-child {
+                page-break-after: auto;
+                break-after: auto;
             }
-        }
-
-        /* ===== PESAN ERROR / LOADING ===== */
-        .error-msg {
-            text-align: center;
-            color: #e74c3c;
-            font-size: 1.5rem;
-            margin-top: 50px;
-        }
-        .loading {
-            text-align: center;
-            font-size: 1.2rem;
-            color: #555;
-            margin-top: 50px;
+            /* Pastikan kartu hantu tidak memakan tinta printer */
+            .card-empty {
+                display: block !important;
+            }
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-    <div class="toolbar">
-        <button id="printBtn">🖨️ Cetak / Unduh PDF</button>
-        <button class="btn-close" onclick="window.close()">✕ Tutup</button>
-    </div>
+    <!-- Toolbar -->
+    <header class="no-print bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-extrabold text-sm tracking-wider">KARTU</div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight">PENGATURAN CETAK KARTU</h1>
+                    <p class="text-xs text-slate-400">Atur ukuran, lalu simpan sebagai PDF</p>
+                </div>
+            </div>
 
-    <div id="container">
-        <div class="loading">⏳ Memuat data kartu...</div>
-    </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <label class="text-xs font-semibold text-slate-300">Kertas:</label>
+                    <select id="select-paper" onchange="updateLayout()" class="bg-white text-slate-900 text-xs font-bold rounded px-2 py-1 outline-none cursor-pointer border border-slate-400">
+                        <option value="A4">A4 (210x297)</option>
+                        <option value="F4">F4 (215x330)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <label class="text-xs font-semibold text-slate-300">Layout:</label>
+                    <select id="select-grid" onchange="updateLayout()" class="bg-white text-slate-900 text-xs font-bold rounded px-2 py-1 outline-none cursor-pointer border border-slate-400">
+                        <option value="2x4">2 x 4 (8 Kartu)</option>
+                        <option value="2x5">2 x 5 (10 Kartu)</option>
+                        <option value="3x3">3 x 3 (9 Kartu)</option>
+                        <option value="3x4">3 x 4 (12 Kartu)</option>
+                    </select>
+                </div>
+
+                <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-2 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Cetak / Simpan PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Render Kertas -->
+    <main id="pages-container" class="flex-grow py-6 px-4 overflow-auto">
+        <!-- Halaman akan dirender oleh JS -->
+    </main>
 
     <script>
-        (function() {
-            'use strict';
-
-            // --- Fungsi format waktu (apapun inputnya, hasilkan HH:MM) ---
-            function formatWaktuAkses(input) {
-                if (!input) return '';
-                
-                if (typeof input === 'string' && /^\d{2}:\d{2}$/.test(input)) {
-                    return input;
-                }
-                if (typeof input === 'string') {
-                    var match = input.match(/(\d{2}):(\d{2})/);
-                    if (match) {
-                        return match[1] + ':' + match[2];
-                    }
-                    var date = new Date(input);
-                    if (!isNaN(date.getTime())) {
-                        var hours = String(date.getHours()).padStart(2, '0');
-                        var minutes = String(date.getMinutes()).padStart(2, '0');
-                        return hours + ':' + minutes;
-                    }
-                    return input;
-                }
-                if (input instanceof Date && !isNaN(input.getTime())) {
-                    var hours = String(input.getHours()).padStart(2, '0');
-                    var minutes = String(input.getMinutes()).padStart(2, '0');
-                    return hours + ':' + minutes;
-                }
-                return String(input);
+        var raw = localStorage.getItem('kartuPrintData');
+        var kartuList = [];
+        if (raw) {
+            try { kartuList = JSON.parse(raw).kartuData || []; } catch (e) {}
+        }
+        // Baca nama aplikasi dari cache pengaturan
+        var appName = 'UJIAN ONLINE SD';
+        try {
+            var cached = localStorage.getItem('pengaturan_cache');
+            if (cached) {
+                var p = JSON.parse(cached);
+                if (p.nama_kuis) appName = p.nama_kuis;
             }
+        } catch(e) {}
+        function getCardHtml(p) {
+            var jadwalHtml = p.jadwal.map(function(j) {
+                return `
+                    <tr class="border-b border-slate-200 last:border-0">
+                        <td class="py-0.5 pr-1 font-semibold text-blue-900 text-[8px] truncate">${j.nama_kuis}</td>
+                        <td class="py-0.5 px-1 text-slate-600 text-[7px] whitespace-nowrap">${j.tanggal}</td>
+                        <td class="py-0.5 px-1 font-bold text-rose-700 text-[8px]">${j.waktu}</td>
+                        <td class="py-0.5 pl-1 text-slate-600 text-[8px] whitespace-nowrap">${j.mulai} - ${j.akhir}</td>
+                    </tr>
+                `;
+            }).join('');
 
-            // --- Fungsi format jadwal ---
-            function formatJadwal(input) {
-                if (!input) return '';
-                if (typeof input === 'string' && input.includes('/')) {
-                    var parts = input.split('/');
-                    if (parts.length === 3) {
-                        var day = parseInt(parts[0]);
-                        var month = parseInt(parts[1]) - 1;
-                        var year = parseInt(parts[2]);
-                        var date = new Date(year, month, day);
-                        if (!isNaN(date.getTime())) {
-                            return date.toLocaleDateString('id-ID', {
-                                weekday: 'long',
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric'
-                            });
-                        }
-                    }
-                }
-                if (input instanceof Date && !isNaN(input.getTime())) {
-                    return input.toLocaleDateString('id-ID', {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                    });
-                }
-                return input;
-            }
+            return `
+            <div class="card-wrapper">
+                <div class="card-inner">
+                    <!-- KOP -->
+                    <div class="bg-blue-900 text-white px-2 py-1 flex items-center justify-between shrink-0">
+                        <div class="flex items-center space-x-1.5">
+                            <div class="w-5 h-5 rounded bg-white text-blue-900 font-extrabold text-[8px] flex flex-col items-center justify-center leading-none">
+                                <span>CBT</span>
+                            </div>
+                                <div class="leading-tight">
+                                <div class="text-[8px] font-extrabold tracking-wide uppercase">KARTU PESERTA UJIAN</div>
+                                <div class="text-[7px] text-blue-200 font-medium">${appName}</div>
+                            </div>
+                        </div>
+                    </div>
 
-            // --- BACA DATA DARI LOCALSTORAGE ---
-            let kartuData = [];
-            let kertas = 'a4-potrait';
-            let warna = 'putih';
+                    <!-- DATA SISWA -->
+                    <div class="px-2 py-1.5 shrink-0 text-[9px] space-y-0.5">
+                        <div class="grid grid-cols-12">
+                            <span class="col-span-3 text-slate-500">Nama</span>
+                            <span class="col-span-9 font-bold text-slate-900 truncate">: ${p.nama}</span>
+                        </div>
+                        <div class="grid grid-cols-12">
+                            <span class="col-span-3 text-slate-500">No. ID</span>
+                            <span class="col-span-9 font-mono-code font-semibold text-slate-800">: ${p.no_id}</span>
+                        </div>
+                        <div class="grid grid-cols-12">
+                            <span class="col-span-3 text-slate-500">Sekolah</span>
+                            <span class="col-span-9 text-slate-800 truncate">: ${p.sekolah}</span>
+                        </div>
+                    </div>
 
-            try {
-                const raw = localStorage.getItem('kartuPrintData');
-                console.log('📥 [cetak-kartu] Raw data dari localStorage:', raw);
-                if (!raw) {
-                    document.getElementById('container').innerHTML = '<div class="error-msg">❌ Tidak ada data kartu. Silakan buka dari halaman admin.</div>';
-                    return;
-                }
-                const data = JSON.parse(raw);
-                console.log('📦 [cetak-kartu] Data parsed:', data);
-                kartuData = data.kartuData || [];
-                kertas = data.kertas || 'a4-potrait';
-                warna = data.warna || 'putih';
+                    <!-- JADWAL -->
+                    <div class="jadwal-container px-2 py-1">
+                                                <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-300">
+                                    <th class="pb-0.5 pr-1 text-[7px] uppercase text-slate-500">Mata Uji</th>
+                                    <th class="pb-0.5 px-1 text-[7px] uppercase text-slate-500">Tgl</th>
+                                    <th class="pb-0.5 px-1 text-[7px] uppercase text-slate-500">Akses</th>
+                                    <th class="pb-0.5 pl-1 text-[7px] uppercase text-slate-500">Jam Ujian</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${jadwalHtml}
+                            </tbody>
+                        </table>
+                    </div>
 
-                if (!kartuData || kartuData.length === 0) {
-                    document.getElementById('container').innerHTML = '<div class="error-msg">❌ Data kartu kosong.</div>';
-                    return;
-                }
-                console.log('✅ [cetak-kartu] Data siap, jumlah kartu:', kartuData.length);
-                console.log('🔍 [cetak-kartu] Contoh data pertama:', kartuData[0]);
-            } catch (e) {
-                document.getElementById('container').innerHTML = '<div class="error-msg">❌ Error membaca data: ' + e.message + '</div>';
-                console.error('❌ [cetak-kartu] Error:', e);
+                    <!-- KREDENSIAL & PENGINGAT -->
+                    <div class="bg-slate-100 flex flex-col shrink-0">
+                        <!-- Banner Pengingat -->
+                        <div class="bg-rose-600 text-white text-[8px] font-bold text-center py-0.5 tracking-wide uppercase">
+                            ⚠️ Gunakan Username & Password di bawah ini!
+                        </div>
+                        
+                        <div class="px-2 py-1 flex items-center justify-between gap-1">
+                            <div class="flex items-center space-x-1.5">
+                                <div>
+                                    <span class="text-[6px] font-bold uppercase text-slate-500 block">Username</span>
+                                    <span class="font-mono-code font-extrabold text-[10px] text-slate-900">${p.username}</span>
+                                </div>
+                                <div class="border-l border-slate-300 pl-1.5">
+                                    <span class="text-[6px] font-bold uppercase text-slate-500 block">Password</span>
+                                    <span class="font-mono-code font-extrabold text-[10px] text-rose-700">${p.password}</span>
+                                </div>
+                            </div>
+                            <div class="text-right leading-tight">
+                                <span class="text-[7px] font-bold text-slate-700 block">Panitia Ujian</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderPages() {
+            var pagesContainer = document.getElementById('pages-container');
+            pagesContainer.innerHTML = '';
+
+            if (kartuList.length === 0) {
+                pagesContainer.innerHTML = '<div class="text-center py-20 text-slate-500 font-bold">Tidak ada data siswa siap cetak.</div>';
                 return;
             }
 
-            // ============================================================
-            // RENDER KARTU (menggunakan tabel untuk kerapihan)
-            // ============================================================
-            function renderKartu() {
-                const container = document.getElementById('container');
-                container.innerHTML = '';
+            var cols = parseInt(document.documentElement.style.getPropertyValue('--cols') || 2);
+            var rows = parseInt(document.documentElement.style.getPropertyValue('--rows') || 4);
+            var itemsPerPage = cols * rows;
 
-                const grid = document.createElement('div');
-                grid.className = 'kartu-grid ' + kertas;
-                container.appendChild(grid);
+            for (var i = 0; i < kartuList.length; i += itemsPerPage) {
+                var chunk = kartuList.slice(i, i + itemsPerPage);
+                
+                var pageDiv = document.createElement('div');
+                pageDiv.className = 'page-container';
+                
+                var gridDiv = document.createElement('div');
+                gridDiv.className = 'card-grid';
 
-                const total = kartuData.length;
-
-                kartuData.forEach(function(item, index) {
-                    console.log(`🃏 [cetak-kartu] Render kartu #${index+1}:`, item);
-
-                    const card = document.createElement('div');
-                    card.className = 'kartu-item warna-' + warna;
-
-                    // --- HEADER ---
-                    const header = document.createElement('div');
-                    header.className = 'header';
-                    const title = document.createElement('span');
-                    title.className = 'title';
-                    title.textContent = '🖥️ LOMBA ONLINE KOMPETENSI AKADEMIK SD';
-                    header.appendChild(title);
-                    const nomor = document.createElement('span');
-                    nomor.className = 'nomor';
-                    nomor.textContent = 'No. ' + (index + 1) + '/' + total;
-                    header.appendChild(nomor);
-                    card.appendChild(header);
-
-                    // --- LOMBA (gunakan nama_kuis dari item) ---
-                    const lomba = document.createElement('div');
-                    lomba.className = 'lomba';
-                    lomba.textContent = '📚 ' + (item.nama_kuis || 'Ujian Online SD');
-                    card.appendChild(lomba);
-
-                    // --- TABEL INFO ---
-                    const table = document.createElement('table');
-                    table.className = 'info-table';
-
-                    // Fungsi bantu tambah baris
-                    function addRow(label, value, className) {
-                        const tr = document.createElement('tr');
-                        const td1 = document.createElement('td');
-                        td1.className = 'label';
-                        td1.textContent = label;
-                        const td2 = document.createElement('td');
-                        td2.className = 'value' + (className ? ' ' + className : '');
-                        td2.textContent = value || '-';
-                        tr.appendChild(td1);
-                        tr.appendChild(td2);
-                        table.appendChild(tr);
-                    }
-
-                    // Nama
-                    addRow('Nama', item.nama);
-
-                    // Sekolah
-                    addRow('Sekolah', item.sekolah);
-
-                    // --- JADWAL ---
-                    var jadwal = item.tanggal_pelaksanaan || '';
-                    var jadwalFormatted = formatJadwal(jadwal);
-                    addRow('📅 Jadwal', jadwalFormatted, 'jadwal');
-
-                    // --- WAKTU AKSES ---
-                    var waktuAkses = item.waktu_akses || '';
-                    var aksesFormatted = formatWaktuAkses(waktuAkses);
-                    var aksesTampilan = aksesFormatted ? aksesFormatted + ' WIB' : '-';
-                    addRow('⏰ Akses', aksesTampilan, 'waktu-akses');
-
-                    // Spacer (kosong)
-                    const spacerTr = document.createElement('tr');
-                    const spacerTd = document.createElement('td');
-                    spacerTd.colSpan = 2;
-                    spacerTd.style.height = '6px';
-                    spacerTr.appendChild(spacerTd);
-                    table.appendChild(spacerTr);
-
-                    // Username
-                    addRow('👤 Username', item.username, 'username');
-
-                    // Password
-                    addRow('🔑 Password', item.password, 'password');
-
-                    card.appendChild(table);
-                    grid.appendChild(card);
+                // Render kartu siswa
+                chunk.forEach(function(siswa) {
+                    gridDiv.innerHTML += getCardHtml(siswa);
                 });
+
+                // Jika halaman terakhir belum penuh, tambahkan kartu hantu (placeholder)
+                var emptySlots = itemsPerPage - chunk.length;
+                for (var j = 0; j < emptySlots; j++) {
+                    gridDiv.innerHTML += '<div class="card-wrapper card-empty"></div>';
+                }
+
+                pageDiv.appendChild(gridDiv);
+                pagesContainer.appendChild(pageDiv);
             }
+        }
 
-            renderKartu();
+        function updateLayout() {
+            var paper = document.getElementById('select-paper').value;
+            var grid = document.getElementById('select-grid').value;
+            
+            var cols = parseInt(grid.split('x')[0]);
+            var rows = parseInt(grid.split('x')[1]);
+            
+            var paperWidth = paper === 'A4' ? 210 : 215;
+            var paperHeight = paper === 'A4' ? 297 : 330;
+            
+            var padding = 12;
+            var gap = 4;
 
-            // --- TOMBOL CETAK ---
-            document.getElementById('printBtn').addEventListener('click', function() {
-                window.print();
-            });
+            var availableHeight = paperHeight - (padding * 2) - (gap * (rows - 1));
+            var cardHeight = availableHeight / rows;
 
-            console.log('✅ [cetak-kartu] Halaman cetak kartu siap. Jumlah kartu: ' + kartuData.length);
-        })();
+            var root = document.documentElement;
+            root.style.setProperty('--paper-width', paperWidth + 'mm');
+            root.style.setProperty('--paper-height', paperHeight + 'mm');
+            root.style.setProperty('--cols', cols);
+            root.style.setProperty('--rows', rows);
+            root.style.setProperty('--card-height', cardHeight + 'mm');
+
+            var pageStyle = document.getElementById('dynamic-page-style');
+            if (!pageStyle) {
+                pageStyle = document.createElement('style');
+                pageStyle.id = 'dynamic-page-style';
+                document.head.appendChild(pageStyle);
+            }
+            pageStyle.innerHTML = `@page { size: ${paperWidth}mm ${paperHeight}mm; margin: 0; }`;
+
+            renderPages();
+        }
+
+        window.onload = function() {
+            updateLayout();
+        };
     </script>
-
 </body>
 </html>

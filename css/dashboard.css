@@ -1,0 +1,804 @@
+/* ================================================================
+   DASHBOARD.CSS — Style untuk admin.html & proktor.html
+   Prefix .dash- untuk menghindari konflik dengan style.css
+   ================================================================ */
+
+/* ================================================================
+   RESET & BASE (scoped)
+   ================================================================ */
+.dash-layout {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.dash-layout * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Pastikan ikon Font Awesome tidak tertimpa font lain */
+.dash-layout i,
+.dash-layout .fas,
+.dash-layout .far,
+.dash-layout .fab {
+    font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+}
+
+.dash-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f0f2f5;
+    position: relative;
+    width: 100%;
+}
+
+/* Pastikan body tidak punya padding ketika dash-layout aktif */
+body:has(.dash-layout) {
+    padding: 0 !important;
+    background: #f0f2f5 !important;
+    margin: 0;
+}
+
+/* ================================================================
+   SIDEBAR
+   ================================================================ */
+.dash-sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, #0b2a4a 0%, #123b5e 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 1000;
+    overflow-y: auto;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+    transform: translateX(0);
+}
+
+.dash-layout.sidebar-hidden .dash-sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
+}
+
+.dash-sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+.dash-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.dash-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+/* Sidebar brand */
+.dash-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dash-sidebar-brand .dash-logo-icon {
+    font-size: 28px;
+    color: #4fc3f7;
+}
+
+.dash-sidebar-brand h2 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #fff;
+}
+
+.dash-sidebar-brand h2 span {
+    color: #4fc3f7;
+}
+
+.dash-sidebar-brand .dash-sub {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 2px;
+}
+
+/* Sidebar menu */
+.dash-sidebar-menu {
+    padding: 20px 12px 20px;
+    flex: 1;
+}
+
+.dash-sidebar-menu .dash-menu-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.3);
+    padding: 0 12px 8px;
+    font-weight: 600;
+}
+
+.dash-sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    margin-bottom: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.dash-sidebar-menu a i {
+    width: 22px;
+    font-size: 16px;
+    text-align: center;
+}
+
+.dash-sidebar-menu a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.dash-sidebar-menu a.active {
+    background: rgba(79, 195, 247, 0.18);
+    color: #4fc3f7;
+    box-shadow: inset 3px 0 0 #4fc3f7;
+}
+
+.dash-sidebar-menu a.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.dash-sidebar-menu a .dash-badge {
+    margin-left: auto;
+    background: #e74c3c;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+}
+
+.dash-sidebar-menu a .dash-soon {
+    margin-left: auto;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dash-sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.35);
+    text-align: center;
+}
+
+/* ================================================================
+   MAIN CONTENT
+   ================================================================ */
+.dash-main {
+    margin-left: 260px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: margin-left 0.3s ease;
+    width: calc(100% - 260px);
+}
+
+.dash-layout.sidebar-hidden .dash-main {
+    margin-left: 0;
+    width: 100%;
+}
+
+/* ================================================================
+   TOPBAR
+   ================================================================ */
+.dash-topbar {
+    background: #fff;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e9edf2;
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dash-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.dash-topbar-left .dash-hamburger {
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: #1a2b3c;
+    cursor: pointer;
+    padding: 4px;
+    transition: 0.2s;
+}
+
+.dash-topbar-left .dash-hamburger:hover {
+    color: #4fc3f7;
+}
+
+.dash-topbar-left .dash-page-title h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a2b3c;
+}
+
+.dash-topbar-left .dash-page-title p {
+    font-size: 13px;
+    color: #7a8a9e;
+    margin-top: 2px;
+}
+
+.dash-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.dash-topbar-right .dash-search-box {
+    display: flex;
+    align-items: center;
+    background: #f5f7fa;
+    border-radius: 30px;
+    padding: 6px 16px 6px 18px;
+    border: 1px solid #e9edf2;
+    transition: 0.2s;
+}
+
+.dash-topbar-right .dash-search-box:focus-within {
+    border-color: #4fc3f7;
+    box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.15);
+}
+
+.dash-topbar-right .dash-search-box input {
+    border: none;
+    background: transparent;
+    padding: 6px 0;
+    font-size: 13px;
+    width: 170px;
+    outline: none;
+    color: #1a2b3c;
+}
+
+.dash-topbar-right .dash-search-box i {
+    color: #9aa9b9;
+    font-size: 14px;
+}
+
+.dash-topbar-right .dash-notif {
+    position: relative;
+    font-size: 20px;
+    color: #4a5a6e;
+    cursor: pointer;
+}
+
+.dash-topbar-right .dash-notif .dash-dot {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 9px;
+    height: 9px;
+    background: #e74c3c;
+    border-radius: 50%;
+    border: 2px solid #fff;
+}
+
+.dash-topbar-right .dash-user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 4px 12px 4px 4px;
+    border-radius: 30px;
+    transition: 0.2s;
+}
+
+.dash-topbar-right .dash-user-profile:hover {
+    background: #f5f7fa;
+}
+
+.dash-topbar-right .dash-user-profile .dash-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #4fc3f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.dash-topbar-right .dash-user-profile .dash-info {
+    line-height: 1.2;
+}
+
+.dash-topbar-right .dash-user-profile .dash-info .dash-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a2b3c;
+}
+
+.dash-topbar-right .dash-user-profile .dash-info .dash-role {
+    font-size: 11px;
+    color: #7a8a9e;
+}
+
+/* ================================================================
+   CONTENT AREA
+   ================================================================ */
+.dash-content {
+    padding: 28px 32px 40px;
+    flex: 1;
+}
+
+/* Section anchor offset — biar tidak tertutup topbar saat scroll */
+.dash-section {
+    scroll-margin-top: 90px;
+    margin-bottom: 28px;
+}
+
+/* ================================================================
+   STATS CARDS
+   ================================================================ */
+.dash-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.dash-stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: 1px solid #eef1f5;
+    transition: 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.dash-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.dash-stat-card .dash-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.dash-stat-card .dash-icon.blue { background: #e3f2fd; color: #1976d2; }
+.dash-stat-card .dash-icon.green { background: #e8f5e9; color: #2e7d32; }
+.dash-stat-card .dash-icon.orange { background: #fff3e0; color: #e65100; }
+.dash-stat-card .dash-icon.purple { background: #f3e5f5; color: #6a1b9a; }
+.dash-stat-card .dash-icon.red { background: #ffebee; color: #c62828; }
+
+.dash-stat-card .dash-info h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a2b3c;
+    line-height: 1.2;
+}
+
+.dash-stat-card .dash-info p {
+    font-size: 13px;
+    color: #7a8a9e;
+    margin-top: 2px;
+}
+
+.dash-stat-card .dash-info .dash-trend {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 4px;
+    display: inline-block;
+}
+
+.dash-stat-card .dash-info .dash-trend.up { color: #2e7d32; }
+.dash-stat-card .dash-info .dash-trend.down { color: #c62828; }
+
+/* ================================================================
+   CARD PANELS
+   ================================================================ */
+.dash-row-grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.dash-row-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.dash-panel {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #eef1f5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.dash-panel-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #f0f3f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dash-panel-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a2b3c;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dash-panel-header h3 i {
+    color: #4fc3f7;
+}
+
+.dash-panel-header .dash-action-link {
+    font-size: 13px;
+    color: #4fc3f7;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.dash-panel-header .dash-action-link:hover {
+    text-decoration: underline;
+}
+
+.dash-panel-body {
+    padding: 20px 24px 24px;
+}
+
+/* ================================================================
+   TABEL
+   ================================================================ */
+.dash-table-wrap {
+    overflow-x: auto;
+}
+
+.dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.dash-table thead tr {
+    background: #f8fafc;
+}
+
+.dash-table th {
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 600;
+    color: #4a5a6e;
+    border-bottom: 2px solid #e9edf2;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.dash-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f0f3f7;
+    color: #1e2a3a;
+    vertical-align: middle;
+}
+
+.dash-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* ================================================================
+   BADGE / STATUS
+   ================================================================ */
+.dash-badge-pill {
+    display: inline-block;
+    padding: 3px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dash-badge-pill.active { background: #e8f5e9; color: #2e7d32; }
+.dash-badge-pill.inactive { background: #ffebee; color: #c62828; }
+.dash-badge-pill.pending { background: #fff3e0; color: #e65100; }
+.dash-badge-pill.info { background: #e3f2fd; color: #1565c0; }
+.dash-badge-pill.warning { background: #fff3e0; color: #e65100; }
+.dash-badge-pill.danger { background: #ffebee; color: #c62828; }
+.dash-badge-pill.success { background: #e8f5e9; color: #2e7d32; }
+
+/* ================================================================
+   CHART (CSS-only bars)
+   ================================================================ */
+.dash-chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 140px;
+    padding-top: 10px;
+    gap: 10px;
+}
+
+.dash-chart-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.dash-chart-item .dash-bar {
+    width: 100%;
+    max-width: 36px;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, #4fc3f7, #29b6f6);
+    min-height: 8px;
+    transition: height 0.4s ease;
+}
+
+.dash-chart-item .dash-bar.orange { background: linear-gradient(180deg, #ffb74d, #ffa726); }
+.dash-chart-item .dash-bar.green { background: linear-gradient(180deg, #81c784, #66bb6a); }
+.dash-chart-item .dash-bar.purple { background: linear-gradient(180deg, #ce93d8, #ab47bc); }
+.dash-chart-item .dash-bar.red { background: linear-gradient(180deg, #e57373, #ef5350); }
+
+.dash-chart-item .dash-bar-label {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #7a8a9e;
+    text-align: center;
+}
+
+.dash-chart-item .dash-bar-value {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1a2b3c;
+    margin-bottom: 4px;
+}
+
+/* ================================================================
+   INFO LIST
+   ================================================================ */
+.dash-info-list {
+    list-style: none;
+}
+
+.dash-info-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f3f7;
+    font-size: 13px;
+}
+
+.dash-info-list li:last-child {
+    border-bottom: none;
+}
+
+.dash-info-list li .dash-label {
+    color: #7a8a9e;
+}
+
+.dash-info-list li .dash-value {
+    font-weight: 500;
+    color: #1a2b3c;
+}
+
+/* ================================================================
+   TOMBOL (dash variant)
+   ================================================================ */
+.dash-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dash-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dash-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.dash-btn.primary { background: #4fc3f7; color: #fff; }
+.dash-btn.primary:hover { background: #29b6f6; }
+
+.dash-btn.success { background: #66bb6a; color: #fff; }
+.dash-btn.success:hover { background: #4caf50; }
+
+.dash-btn.danger { background: #ef5350; color: #fff; }
+.dash-btn.danger:hover { background: #e53935; }
+
+.dash-btn.warning { background: #ffa726; color: #fff; }
+.dash-btn.warning:hover { background: #fb8c00; }
+
+.dash-btn.outline {
+    background: transparent;
+    color: #4a5a6e;
+    border: 1px solid #d0d7e0;
+}
+
+.dash-btn.outline:hover {
+    background: #f5f7fa;
+    border-color: #4fc3f7;
+    color: #1976d2;
+}
+
+/* ================================================================
+   FORM (dash variant)
+   ================================================================ */
+.dash-form-group {
+    margin-bottom: 14px;
+}
+
+.dash-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4a5a6e;
+    margin-bottom: 6px;
+}
+
+.dash-form-group input,
+.dash-form-group select,
+.dash-form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d0d7e0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #1a2b3c;
+    outline: none;
+    transition: 0.2s;
+    font-family: inherit;
+    background: #fff;
+}
+
+.dash-form-group input:focus,
+.dash-form-group select:focus,
+.dash-form-group textarea:focus {
+    border-color: #4fc3f7;
+    box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.15);
+}
+
+/* ================================================================
+   OVERLAY (mobile sidebar)
+   ================================================================ */
+.dash-sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 999;
+    transition: opacity 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .dash-layout.sidebar-hidden .dash-sidebar-overlay {
+        display: block;
+    }
+    .dash-layout:not(.sidebar-hidden) .dash-sidebar-overlay {
+        display: block;
+    }
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 1024px) {
+    .dash-row-grid { grid-template-columns: 1fr; }
+    .dash-row-grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .dash-main {
+        margin-left: 0;
+        width: 100%;
+    }
+    .dash-topbar {
+        padding: 12px 18px;
+    }
+    .dash-content {
+        padding: 18px 16px 30px;
+    }
+    .dash-topbar-right .dash-search-box input {
+        width: 100px;
+    }
+    .dash-topbar-right .dash-user-profile .dash-info {
+        display: none;
+    }
+    .dash-stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .dash-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .dash-topbar-right .dash-search-box {
+        display: none;
+    }
+}
+
+/* ================================================================
+   ANIMASI LOADING & SPINNER
+   ================================================================ */
+.dash-loading {
+    text-align: center;
+    padding: 20px;
+    color: #7a8a9e;
+    font-size: 14px;
+}
+
+.dash-empty {
+    text-align: center;
+    padding: 20px;
+    color: #9aa9b9;
+    font-size: 14px;
+    font-style: italic;
+}
