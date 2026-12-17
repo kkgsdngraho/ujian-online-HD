@@ -125,6 +125,34 @@ function setupEventListeners() {
             }
         });
     }
+	
+	    if (prevBtnTop) {
+        prevBtnTop.addEventListener('click', function() {
+            if (isSubmitted || (currentUser && currentUser.submitted)) {
+                showPage('resultPage');
+                return;
+            }
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+                saveToLocalStorage();
+            }
+        });
+    }
+    if (nextBtnTop) {
+        nextBtnTop.addEventListener('click', function() {
+            if (isSubmitted || (currentUser && currentUser.submitted)) {
+                showPage('resultPage');
+                return;
+            }
+            if (currentIndex < allQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+                saveToLocalStorage();
+            }
+        });
+    }
+	
     if (submitBtnLeft) {
         submitBtnLeft.addEventListener('click', function() {
             if (isSubmitted || (currentUser && currentUser.submitted)) {

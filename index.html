@@ -64,6 +64,11 @@
             background: #fff;
         }
 		
+		        /* Grid lebih compact di HP */
+        @media (max-width: 1023px) {
+            .grid-soal { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.25rem; }
+            .nomor { height: 2rem; font-size: 0.75rem; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen relative overflow-x-hidden select-none">
@@ -210,61 +215,84 @@
                         <button id="resetText" class="px-2 py-0.5 text-sm font-semibold rounded bg-white shadow-sm transition">A</button>
                         <button id="textBigger" class="px-2 py-0.5 text-base font-semibold rounded hover:bg-white transition">A+</button>
                     </div>
-                    <button onclick="document.querySelector('aside').classList.toggle('hidden')" class="lg:hidden bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-700 transition">Daftar Soal</button>
+                    <button onclick="var el=document.getElementById('gridSoalWrapper'); if(el) el.classList.toggle('hidden');" class="lg:hidden bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-700 transition">Daftar Soal</button>
                 </div>
             </div>
         </div>
 
-        <!-- Main Content (Grid) -->
-        <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- KIRI: Area Soal -->
-            <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between min-h-[480px]">
-                <div class="p-5 sm:p-8">
+                <!-- Main Content (Grid) -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 pt-4 pb-24 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+
+            <!-- NAV CARD: top on mobile, right on desktop -->
+            <aside id="sidebar-nav" class="flex flex-col lg:order-last lg:col-span-4 lg:sticky lg:top-20 bg-white rounded-xl shadow-sm border border-slate-200 p-3 lg:p-5">
+
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2 lg:pb-3 mb-2 lg:mb-4">
+                    <h2 class="font-bold text-slate-800 text-xs lg:text-sm uppercase tracking-wider">Navigasi Soal</h2>
+                </div>
+
+                <div id="gridSoalWrapper">
+                    <div id="gridSoal" class="grid-soal mb-3 lg:mb-6"></div>
+
+                    <!-- Legend: desktop only -->
+                    <div class="hidden lg:block bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs space-y-2 mb-5">
+                        <p class="font-semibold text-slate-700 mb-1">Keterangan:</p>
+                        <div class="flex items-center space-x-2"><span class="w-4 h-4 rounded bg-emerald-600 inline-block"></span><span class="text-slate-600">Sudah dijawab</span></div>
+                        <div class="flex items-center space-x-2"><span class="w-4 h-4 rounded bg-white border border-slate-300 inline-block"></span><span class="text-slate-600">Belum dijawab</span></div>
+                        <div class="flex items-center space-x-2"><span class="w-4 h-4 rounded border-2 border-blue-700 bg-blue-50 inline-block"></span><span class="text-slate-600">Posisi soal aktif</span></div>
+                    </div>
+
+                    <!-- Progress: visible on all -->
+                    <div class="mb-2 lg:mb-5">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-600 font-medium">Progres</span>
+                            <span id="progressText" class="font-bold text-slate-800">0 dari 0</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2.5">
+                            <div id="progressFill" class="bg-emerald-500 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit desktop: inside aside -->
+                <button id="submitBtnRight" class="hidden lg:flex w-full py-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition items-center justify-center space-x-2">
+                    <span>SELESAI UJIAN</span>
+                </button>
+            </aside>
+
+            <!-- SOAL AREA -->
+            <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between min-h-[400px] lg:min-h-[480px]">
+
+                <!-- Mobile nav buttons at TOP -->
+                <div class="lg:hidden bg-slate-50 border-b border-slate-200 p-3 rounded-t-xl flex items-center justify-between gap-2">
+                    <button id="prevBtnTop" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-100 disabled:opacity-40 transition shadow-sm">
+                        ◀ Sebelumnya
+                    </button>
+                    <button id="nextBtnTop" class="px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs transition shadow-sm">
+                        Selanjutnya ▶
+                    </button>
+                </div>
+
+                <!-- Soal content -->
+                <div class="p-4 lg:p-8 flex-grow">
                     <div id="questionContainer"></div>
                 </div>
-                
-                <!-- Navigasi Bawah -->
-                <div class="bg-slate-50 border-t border-slate-200 p-4 rounded-b-xl flex flex-wrap items-center justify-between gap-3">
+
+                <!-- Desktop nav at BOTTOM -->
+                <div class="hidden lg:flex bg-slate-50 border-t border-slate-200 p-4 rounded-b-xl items-center justify-between gap-3">
                     <button id="prevBtn" class="px-4 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 disabled:opacity-40 transition shadow-sm">◀ Sebelumnya</button>
-                    <button id="submitBtnLeft" class="hidden md:block px-6 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm">SELESAI & KIRIM</button>
+                    <button id="submitBtnLeft" class="px-6 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm">SELESAI & KIRIM</button>
                     <button id="nextBtn" class="px-4 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm transition shadow-sm">Selanjutnya ▶</button>
                 </div>
             </div>
 
-            <!-- KANAN: Navigasi Grid (Menggunakan lg:flex agar muncul di desktop) -->
-            <aside class="hidden lg:flex lg:flex-col col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 p-5 sticky top-20">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                    <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider">Navigasi Soal</h2>
-                    <button onclick="document.querySelector('aside').classList.add('hidden')" class="lg:hidden text-slate-400 hover:text-slate-600">✕</button>
-                </div>
-
-                <div id="gridSoal" class="grid-soal mb-6"></div>
-
-                <!-- Legenda Warna -->
-                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs space-y-2 mb-5">
-                    <p class="font-semibold text-slate-700 mb-1">Keterangan:</p>
-                    <div class="flex items-center space-x-2"><span class="w-4 h-4 rounded bg-emerald-600 inline-block"></span><span class="text-slate-600">Sudah dijawab</span></div>
-                    <div class="flex items-center space-x-2"><span class="w-4 h-4 rounded bg-white border border-slate-300 inline-block"></span><span class="text-slate-600">Belum dijawab</span></div>
-                    <div class="flex items-center space-x-2"><span class="w-4 h-4 rounded border-2 border-blue-700 bg-blue-50 inline-block"></span><span class="text-slate-600">Posisi soal aktif</span></div>
-                </div>
-
-                <!-- Progress -->
-                <div class="mb-5">
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-600 font-medium">Progres</span>
-                        <span id="progressText" class="font-bold text-slate-800">0 dari 0</span>
-                    </div>
-                    <div class="w-full bg-slate-200 rounded-full h-2.5">
-                        <div id="progressFill" class="bg-emerald-500 h-2.5 rounded-full" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <button id="submitBtnRight" class="w-full py-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center space-x-2">
-                    <span>SELESAI UJIAN</span>
-                </button>
-            </aside>
         </main>
+
+        <!-- Mobile submit FIXED at bottom -->
+        <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-slate-300 p-3 shadow-2xl z-40">
+            <button id="submitBtnTop" class="w-full py-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md flex items-center justify-center space-x-2">
+                <span>✅ SELESAI & KIRIM</span>
+            </button>
+        </div>
     </div>
 
     <!-- ======================================================== -->
